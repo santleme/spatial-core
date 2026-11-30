@@ -1,7 +1,7 @@
 {
   "name": "@nevergear/spatial-core",
   "version": "0.1.0",
-  "description": "Reliable hand and body input from a webcam, in the browser — perception, interaction intents, few-shot gestures, and the tools to validate them.",
+  "description": "Reliable hand and body input from a webcam, in the browser \u2014 perception, interaction intents, few-shot gestures, and the tools to validate them.",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
@@ -9,7 +9,9 @@
   "types": "./dist/index.d.ts",
   "files": [
     "dist",
-    "LICENSE"
+    "LICENSE",
+    "README.md",
+    "VISIONS.md"
   ],
   "exports": {
     ".": {
@@ -27,7 +29,8 @@
     "test:watch": "vitest",
     "lint": "biome lint .",
     "format": "biome format --write .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "verify:package": "node scripts/verify-package.mjs"
   },
   "peerDependencies": {
     "@mediapipe/tasks-vision": "^1.2.3"
@@ -39,5 +42,20 @@
     "typescript": "7.0.2",
     "vite": "8.3.8",
     "vitest": "5.1.1"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/santleme/spatial-core.git"
+  },
+  "keywords": [
+    "webcam",
+    "spatial-input",
+    "pose",
+    "hand-tracking",
+    "gesture-recognition",
+    "mediapipe",
+    "computer-vision",
+    "browser"
+  ],
+  "homepage": "https://github.com/santleme/spatial-core"
 }

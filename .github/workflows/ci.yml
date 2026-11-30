@@ -21,3 +21,6 @@ jobs:
       - run: npm run build
       - name: smoke-import dist
         run: node -e "import('./dist/index.js').then(m => { if (Object.keys(m).length === 0) process.exit(1); })"
+      - run: npm run verify:package
+      - name: vite consumer build
+        run: ./examples/consumer-vite/build-consumer.sh
