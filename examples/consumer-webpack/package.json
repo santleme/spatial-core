@@ -1,0 +1,6 @@
+{
+  "name": "consumer-webpack",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "webpack build" }
+}

@@ -24,3 +24,5 @@ jobs:
       - run: npm run verify:package
       - name: vite consumer build
         run: ./examples/consumer-vite/build-consumer.sh
+      - name: no-bundler consumer check
+        run: node examples/consumer-no-bundler/verify-no-bundler.mjs
