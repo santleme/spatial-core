@@ -1,8 +1,7 @@
 /**
- * Latency-based GPU delegate evaluation. Measured baseline (pesquisa-pipeline-cv §7.5, Chromium
- * headless 25/nov/2026): real CPU inference is ~16-21 ms/frame, while the GPU delegate on
- * software GL (SwiftShader/llvmpipe — GPU blocklists, VMs, RDP) costs ~96-243 ms/frame and never
- * throws, so the exception-only fallback never fires. 45 ms sits safely between the two regimes.
+ * Fallback budget inherited from the originating application. Its original benchmark report is
+ * not included here, so treat this threshold as unmeasured in this repository until a benchmark
+ * report is published.
  */
 export const GPU_PROBE_BUDGET_MS = 45;
 
@@ -10,10 +9,9 @@ export const GPU_PROBE_BUDGET_MS = 45;
 const MIN_WARMED_SAMPLES = 3;
 
 /**
- * Decides from real per-frame inference times measured on the GPU delegate. The first sample is
- * always discarded: the inaugural `detectForVideo` carries lazy allocation and shader compilation
- * (~140 ms CPU, ~2 s on software GL) that says nothing about steady state. The median, not the
- * mean, decides — a single slow frame (GC pause, tab contention) must not cost the GPU delegate.
+ * Decides from per-frame inference times measured on the GPU delegate. The first sample is
+ * discarded because the inaugural `detectForVideo` includes one-time allocation and shader
+ * compilation. The median, not the mean, decides so a single slow frame does not trigger fallback.
  */
 export function shouldFallbackForLatency(inferenceTimesMs: readonly number[]): boolean {
   const warmed = inferenceTimesMs.slice(1);

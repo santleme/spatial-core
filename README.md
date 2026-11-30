@@ -1,24 +1,24 @@
 # spatial-core
 
-**Reliable hand and body input from a webcam, in the browser — with the evidence to prove it.**
+**Hand interaction and pose data for spatial applications on the web.**
 
 spatial-core is an open-source foundation for spatial interaction on the web: the layer between
 raw pose-estimation models (which are commoditized) and your application (which is your problem).
 It exists because every webcam-controlled game, exergame, installation, and accessibility tool
 currently rebuilds this layer by hand — badly, and without measurement.
 
-**Status: early.** The core is extracted from a production body-controlled sports game and is
-covered by deterministic tests, but the public API is still stabilizing and consumer-side
-packaging (workers + WASM assets across bundlers) is being hardened against a real integration
-matrix. Expect roadmapped features and honest gaps, in the spirit of the projects that inspired
-this one. MIT-licensed, forever.
+**Status: early.** The hand-input engine was extracted from a production sports game. This
+repository has deterministic tests, but it does not yet include real-camera recordings or
+published benchmark reports. Pose providers deliver landmarks; full-body interaction detectors
+remain on the roadmap. Worker packaging is checked through Node, Vite, Webpack, and no-bundler
+tarball consumers.
 
 ## What is in the box
 
 - **Perception providers** — warm MediaPipe Pose/Hand workers, one frame in flight as the
-  backpressure mechanism, and **latency-probed GPU→CPU fallback**: the GPU delegate never throws
-  on software GL, it just runs 6–12× slower, so we measure real per-frame inference times and
-  fall back when the median says so. You supply versioned WASM/model URLs; video never leaves
+  backpressure mechanism, and a per-session GPU→CPU latency probe. It measures warmed inference
+  frames and falls back when their median exceeds the local budget. Cross-device performance
+  measurements have not been published. You supply versioned WASM/model URLs; video never leaves
   the device.
 - **Interaction intents** — one-euro filtering, pinch clutch with hysteresis, rotational flick,
   bimanual separation, pointer/grab/tracking signals. The difference between a demo and a product.
@@ -26,16 +26,16 @@ this one. MIT-licensed, forever.
   class that rejects idle and random motion, static pose prototypes, and a recorder. No cloud,
   no training infrastructure, no deep learning required.
 - **Recording and deterministic replay** — a versioned pose-recording format and a replay
-  provider that needs neither camera nor MediaPipe. This is the primitive that makes validation
-  possible at all: record once on a real camera, replay forever in CI.
+  provider that needs neither camera nor MediaPipe. Applications can wrap collected snapshots
+  with `createPoseRecording`; this repository does not yet include a camera-capture harness or
+  real-camera replay fixtures.
 
 ## What we believe
 
 A foundation is not the biggest artifact — it is the artifact that occupies a real vacuum with
-a plug-in core, tooling that makes experimenting easy, and **published evidence**. Detection
-claims without negative controls, latency claims without percentiles, and "it works" demo videos
-are the norm in this space. We intend to be the exception: every behavior shipped here carries
-its measurement methodology, and the measurement tools ship with the package.
+a plug-in core, tooling that makes experimenting easy, and **published evidence**. This repository
+currently provides deterministic synthetic tests and pose replay primitives; real-camera
+validation data and cross-device performance reports remain open work.
 
 ## Consumption model — poll, not push
 
@@ -47,10 +47,12 @@ accumulate in a per-frame queue you empty with `drainEvents()`. Your loop owns t
 the engine never calls back asynchronously, and a consumer rendering faster or slower than the
 camera never misses a click.
 
-The engine is the production-proven hand-input state machine: presence-based synchronization,
-distance-adaptive active zone, freeze-on-gesture so click targets don't drift, pinch with press-time
-confirmation and cooldown, closed-fist back gesture, rotational flick arbitration, sideways swipe —
-all aspect-ratio corrected and validated on real camera footage in its original application.
+The engine is the hand-input state machine extracted from the originating application:
+presence-based synchronization, distance-adaptive active zone, freeze-on-gesture, pinch
+confirmation and cooldown, closed-fist back gesture, rotational flick arbitration, and sideways
+swipe. The original application used real-camera footage, but those recordings and their
+evaluation methodology are not included here, so those results are not independently reproducible
+from this repository.
 
 **Boundary:** provider delivery (camera pumping, worker replies) is still callback-shaped at the
 `HandClient`/`PoseClient` seam — that is where async reality lives. The universal input contract
@@ -66,7 +68,6 @@ src/
   intent/         interaction intents (pinch, flick, bimanual, pointer)
   ml/             few-shot gesture recognition (DTW + prototypes, classical on purpose)
   providers/      browser tier: workers, clients, capture pump, replay, fallback probing
-  runtime/        spatial runtime and input event fan-out (see consumption model)
 tests/            deterministic vitest suite — no camera, no DOM, no timing races
 ```
 
@@ -82,12 +83,12 @@ npm run build     # vite lib build + type emission to dist/
 
 ## Roadmap
 
-- **Phase 0 — consolidation** (current): extraction from the production game, public-contract
-  audit, one hand-input API.
-- **Phase 1 — publishable package**: showcase examples that double as packaging integration
-  tests (Vite / webpack / no-bundler consumers), npm publication.
-- **Phase 2 — public evidence**: recording + replay + benchmark harnesses published as package
-  tooling, with reproducible latency and detection measurements.
+- **Phase 0 — consolidation** (done): extraction from the production game, public-contract audit,
+  one hand-input API.
+- **Phase 1 — publishable package**: Node import, Vite, Webpack, and no-bundler checks pass
+  against the packed tarball. Prepare the first npm release.
+- **Phase 2 — public evidence**: add camera-recording tooling, real-camera replay fixtures, and
+  benchmark reports with input, device, percentiles, and dates.
 - **Phase 3 — community**: docs site, contribution policy, vision document.
 - **Phase 4 — full-body module**: effort/swing/punch detection ported as a separate module,
   after broader cross-person validation in the originating game.
