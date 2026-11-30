@@ -4,8 +4,8 @@
 
 spatial-core is an open-source foundation for spatial interaction on the web: the layer between
 raw pose-estimation models (which are commoditized) and your application (which is your problem).
-It exists because every webcam-controlled game, exergame, installation, and accessibility tool
-currently rebuilds this layer by hand — badly, and without measurement.
+It exists because webcam-controlled games, exergames, installations, and accessibility tools
+commonly rebuild this layer independently, with inconsistent behavior and little reproducible measurement.
 
 **Status: early.** The hand-input engine was extracted from a production sports game. This
 repository has deterministic tests, but it does not yet include real-camera recordings or

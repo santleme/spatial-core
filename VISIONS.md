@@ -7,9 +7,9 @@ measurable as a benchmark suite, and owned by no one.**
 
 A webcam is the only sensor every computer already has. Pose estimation for it is a solved,
 commoditized problem — MediaPipe and its peers deliver landmarks to any browser tab. And yet
-nothing built on those landmarks behaves like infrastructure: every project re-implements the
-same fragile layer of pointer smoothing, click detection, tracking-loss recovery, and calibration,
-usually badly, always invisibly, and with no way to compare one implementation against another.
+little of what is built on those landmarks behaves like shared infrastructure: projects commonly
+re-implement the same fragile layer of pointer smoothing, click detection, tracking-loss recovery,
+and calibration, with inconsistent behavior and little published measurement.
 
 The missing layer is not perception. It is **semantics and evidence**:
 
@@ -17,8 +17,8 @@ The missing layer is not perception. It is **semantics and evidence**:
    calibration, freeze-on-gesture. The difference between "the model returned landmarks" and
    "the user meant to click that button." This project treats that difference as the product.
 2. **Evidence infrastructure** — versioned recordings, deterministic replay, benchmarks with
-   negative controls. Input you cannot measure is input you cannot trust, and today nobody
-   can measure any of it. Whoever defines how webcam input is validated defines the technology.
+   negative controls. Input you cannot measure is input you cannot trust, and few projects publish
+   a way to measure it. Whoever defines how webcam input is validated defines the technology.
 
 ## What this project is
 
