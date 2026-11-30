@@ -13,8 +13,13 @@ if [[ ! -e ${pose_assets[0]:-} || ! -e ${hand_assets[0]:-} ]]; then
   echo "consumer-vite: FAIL — missing pose or hand worker asset" >&2
   exit 1
 fi
-if ! grep -q "pose.worker" dist/assets/*.js || ! grep -q "hand.worker" dist/assets/*.js; then
-  echo "consumer-vite: FAIL — bundle does not reference both workers" >&2
+entry_assets=(dist/assets/index-*.js)
+if [[ ! -e ${entry_assets[0]:-} ]]; then
+  echo "consumer-vite: FAIL — missing entry bundle" >&2
+  exit 1
+fi
+if ! grep -q "pose.worker" "${entry_assets[@]}" || ! grep -q "hand.worker" "${entry_assets[@]}"; then
+  echo "consumer-vite: FAIL — entry bundle does not reference both workers" >&2
   exit 1
 fi
 echo "consumer-vite: PASS"
