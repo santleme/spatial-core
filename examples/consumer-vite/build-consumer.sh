@@ -3,7 +3,7 @@
 # contract test: if vite cannot resolve the worker assets inside node_modules, this fails.
 set -euo pipefail
 cd "$(dirname "$0")"
-cd ../.. && npm run build >/dev/null && TARBALL=$(npm pack --json | python3 -c "import json,sys; print(json.load(sys.stdin)[0]['filename'])") && mv "$TARBALL" examples/consumer-vite/ && cd examples/consumer-vite
+cd ../.. && npm run build >/dev/null && TARBALL=$(npm pack --json --pack-destination examples/consumer-vite | python3 -c "import json,sys; print(json.load(sys.stdin)[0]['filename'])") && cd examples/consumer-vite
 rm -rf node_modules dist
 npm install --no-save --ignore-scripts "./$TARBALL" vite@8.3.8 typescript@7.0.2 @mediapipe/tasks-vision@1.2.3 >/dev/null
 npx vite build

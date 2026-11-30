@@ -17,14 +17,14 @@ const fail = (message) => {
 
 if (!existsSync('dist/index.js')) fail('dist/index.js is missing — run npm run build first');
 
-const packOutput = run('npm', ['pack', '--json']);
-const tarball = JSON.parse(packOutput)[0].filename;
-console.log(`verify-package: packed ${tarball}`);
-
 const scratch = mkdtempSync(join(tmpdir(), 'spatial-core-consumer-'));
 try {
+  const packOutput = run('npm', ['pack', '--json', '--pack-destination', scratch]);
+  const tarballPath = join(scratch, JSON.parse(packOutput)[0].filename);
+  console.log(`verify-package: packed ${tarballPath}`);
+
   writeFileSync(join(scratch, 'package.json'), JSON.stringify({ name: 'consumer-check', type: 'module' }));
-  run('npm', ['install', '--no-save', '--ignore-scripts', join(process.cwd(), tarball)], scratch);
+  run('npm', ['install', '--no-save', '--ignore-scripts', tarballPath], scratch);
 
   const root = join(scratch, 'node_modules', '@nevergear', 'spatial-core');
 
@@ -56,5 +56,4 @@ try {
   console.log('verify-package: PASS');
 } finally {
   rmSync(scratch, { recursive: true, force: true });
-  rmSync(tarball, { force: true });
 }

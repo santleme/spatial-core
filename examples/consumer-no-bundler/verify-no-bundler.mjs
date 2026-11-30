@@ -11,12 +11,11 @@ import { fileURLToPath } from "node:url";
 
 const run = (command, args, cwd) => execFileSync(command, args, { cwd, encoding: "utf8" }).trim();
 const repoRoot = fileURLToPath(new URL("../..", import.meta.url));
-const packOutput = run("npm", ["pack", "--json"], repoRoot);
-const tarball = JSON.parse(packOutput)[0].filename;
-const tarballPath = join(repoRoot, tarball);
 const scratch = mkdtempSync(join(tmpdir(), "spatial-core-no-bundler-"));
 
 try {
+  const packOutput = run("npm", ["pack", "--json", "--pack-destination", scratch], repoRoot);
+  const tarballPath = join(scratch, JSON.parse(packOutput)[0].filename);
   writeFileSync(join(scratch, "package.json"), JSON.stringify({ name: "no-bundler-consumer", type: "module" }));
   run("npm", ["install", "--no-save", "--ignore-scripts", tarballPath], scratch);
 
@@ -37,5 +36,4 @@ try {
   console.log("consumer-no-bundler: PASS");
 } finally {
   rmSync(scratch, { recursive: true, force: true });
-  rmSync(tarballPath, { force: true });
 }
