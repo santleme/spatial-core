@@ -52,7 +52,7 @@ export class HandSwipeDetector {
 
   constructor(options: HandSwipeOptions = {}) {
     this.options = {
-      // Tuned on real camera footage at playing distance. A very quick cursor reach can pass it.
+      // Thresholds came from the originating app; its footage and tuning report are not included here.
       minSpeed: 1.55,
       minDurationMs: 40,
       rearmSpeed: 0.45,

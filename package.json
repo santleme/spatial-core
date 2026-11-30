@@ -1,7 +1,7 @@
 {
   "name": "@nevergear/spatial-core",
   "version": "0.1.0",
-  "description": "Reliable hand and body input from a webcam, in the browser \u2014 perception, interaction intents, few-shot gestures, and the tools to validate them.",
+  "description": "Hand interaction, pose data, and on-device gesture recognition for browser spatial applications.",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",

@@ -210,10 +210,10 @@ self.onmessage = async ({ data }: MessageEvent<WorkerRequest>) => {
     const inferenceStart = performance.now();
     const result = landmarker.detectForVideo(bitmap, timestampMs + GRAPH_TIMESTAMP_OFFSET_MS);
     const inferenceMs = performance.now() - inferenceStart;
-    // Latency verdict on real frames: the GPU delegate over software GL costs ~96-243 ms/frame
-    // without ever throwing, so only timing evidence can catch it. Decided once, early — and
-    // BEFORE the POSE reply: one terminal reply per frame. The client releases its in-flight
-    // slot on POSE, so a fatal ERROR posted after it is dropped as stale and the failure is
+    // Some software GL paths can remain functional while inference is slow, so use measured frame
+    // timings for the latency verdict. Decide once, early — and BEFORE the POSE reply: one
+    // terminal reply per frame. The client releases its in-flight slot on POSE, so a fatal ERROR
+    // posted after it is dropped as stale and the failure is
     // swallowed (it would only surface, misattributed, on the next frame).
     let fallbackOutcome: { ok: true } | { ok: false; message: string; aborted?: boolean } | undefined;
     if (delegate === "GPU" && !latencyVerdictDone) {

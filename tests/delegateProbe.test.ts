@@ -3,7 +3,7 @@ import { GPU_PROBE_BUDGET_MS, shouldFallbackForLatency } from "@nevergear/spatia
 
 describe("shouldFallbackForLatency", () => {
   it("falls back when the warmed median exceeds the frame budget — the software-GL case", () => {
-    // Measured in docs/pesquisa-pipeline-cv.md §7.5: the GPU delegate on SwiftShader takes ~96-243 ms/frame.
+    // Synthetic software-GL-class samples: every warmed inference is far above the budget.
     expect(shouldFallbackForLatency([2016, 110, 96, 243, 105, 120])).toBe(true);
   });
 
@@ -12,7 +12,7 @@ describe("shouldFallbackForLatency", () => {
   });
 
   it("stays on GPU for a CPU-class median under the budget", () => {
-    // CPU takes ~16-21 ms on this machine, below budget even if a mid-range GPU comes close.
+    // CPU-class synthetic samples stay below budget even if a mid-range GPU comes close.
     expect(shouldFallbackForLatency([200, 18, 20, 17, 21, 19])).toBe(false);
   });
 
