@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HandFeatureExtractor, MockReplayProvider, PinchClutch, pinchDistanceRatio } from "@nevergear/spatial-core";
+import { HandFeatureExtractor, MockReplayProvider } from "@nevergear/spatial-core";
 import type { HandObservation } from "@nevergear/spatial-core";
 import { handSnapshot, syntheticHand } from "./fixtures/syntheticHand";
 
@@ -117,21 +117,6 @@ describe("hand feature canonicalization", () => {
   });
 });
 
-describe("pinch clutch", () => {
-  it("uses palm-normalized distance and separate close and release thresholds", () => {
-    const ratio = pinchDistanceRatio(syntheticHand({ pinchRatio: 0.2 }).worldLandmarks);
-    const scaledRatio = pinchDistanceRatio(syntheticHand({ scale: 4, pinchRatio: 0.2 }).worldLandmarks);
-    expect(ratio).toBeCloseTo(0.2, 9);
-    expect(scaledRatio).toBeCloseTo(ratio!, 9);
-
-    const clutch = new PinchClutch();
-    expect(clutch.update(0.28)).toBe(true);
-    expect(clutch.update(0.35)).toBe(true);
-    expect(clutch.update(0.4)).toBe(false);
-    expect(clutch.update(0.3)).toBe(false);
-    expect(clutch.update(undefined)).toBe(false);
-  });
-});
 
 describe("mock replay provider", () => {
   it("replays cloned snapshots deterministically and can reset", () => {

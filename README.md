@@ -37,17 +37,24 @@ claims without negative controls, latency claims without percentiles, and "it wo
 are the norm in this space. We intend to be the exception: every behavior shipped here carries
 its measurement methodology, and the measurement tools ship with the package.
 
-## Consumption model — design direction
+## Consumption model — poll, not push
 
-Spatial input should be polled, not pushed — the Gamepad API model, not the mouse/keyboard event
-model. Continuous state (pointer position, tracking health) is read as a snapshot inside your own
-loop; discrete events (pinch click, flick, gesture) are drained from a per-frame queue. Your loop
-owns timing; the library never calls back into you at moments you did not choose.
+Spatial input is polled, not pushed — the Gamepad API model, not the mouse/keyboard event model.
+`HandInputEngine.update(frame)` ingests one observed hand frame inside your own loop and returns
+the full state snapshot at that frame: cursor position, sync progress, pinch/fist/rotation/swipe
+state, freeze reason. Discrete moments — click, completed back hold, swipe, tracking transitions —
+accumulate in a per-frame queue you empty with `drainEvents()`. Your loop owns timing and retention:
+the engine never calls back asynchronously, and a consumer rendering faster or slower than the
+camera never misses a click.
 
-**Honest status:** the extracted implementation is still push-based internally (pose callbacks,
-a pub/sub input bus). Reshaping the public contract into the poll model — state snapshot plus a
-per-frame event queue — is the central task of Phase 0. This section is documented up front so
-the design target is settled before the API freezes, not because it describes current behavior.
+The engine is the production-proven hand-input state machine: presence-based synchronization,
+distance-adaptive active zone, freeze-on-gesture so click targets don't drift, pinch with press-time
+confirmation and cooldown, closed-fist back gesture, rotational flick arbitration, sideways swipe —
+all aspect-ratio corrected and validated on real camera footage in its original application.
+
+**Boundary:** provider delivery (camera pumping, worker replies) is still callback-shaped at the
+`HandClient`/`PoseClient` seam — that is where async reality lives. The universal input contract
+above it is pull-based end to end.
 
 ## Layout
 
